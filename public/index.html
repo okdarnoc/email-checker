@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech IT Easy - Email Checker</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface2: #334155;
+      --border: #475569; --text: #e2e8f0; --text2: #94a3b8; --text3: #64748b;
+      --blue: #3b82f6; --blue2: #2563eb; --green: #22c55e; --red: #ef4444;
+      --purple: #8b5cf6; --yellow: #eab308; --radius: 10px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg) url('/bg-pattern.png') repeat;
+      background-size: 400px;
+      color: var(--text);
+    }
+
+    /* Login Screen */
+    #loginScreen {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; padding: 1rem;
+    }
+    .login-box {
+      background: var(--surface); border: 1px solid var(--surface2);
+      border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .login-box h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .login-box .subtitle { color: var(--text2); margin-bottom: 1.5rem; font-size: 0.9rem; }
+
+    /* App Layout */
+    #app { display: none; }
+    .hero {
+      width: 100%; height: 180px; background: url('/hero.png') center/cover no-repeat;
+      position: relative; display: flex; align-items: flex-end;
+    }
+    .hero-overlay {
+      width: 100%; padding: 1.25rem 1.5rem;
+      background: linear-gradient(transparent, rgba(15,23,42,0.95));
+    }
+    .hero-overlay h1 { font-size: 1.4rem; font-weight: 700; }
+    .hero-overlay p { color: var(--text2); font-size: 0.85rem; }
+
+    .topbar {
+      background: rgba(30,41,59,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--surface2);
+      padding: 0.6rem 1.5rem; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-right { display: flex; gap: 0.75rem; align-items: center; }
+    .hk-time { color: var(--text3); font-size: 0.78rem; font-family: 'Fira Code', monospace; }
+
+    /* Navigation */
+    .nav {
+      background: rgba(30,41,59,0.85); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--surface2);
+      display: flex; gap: 0; overflow-x: auto; padding: 0 1rem;
+    }
+    .nav a {
+      color: var(--text2); text-decoration: none; padding: 0.7rem 1.1rem;
+      font-size: 0.82rem; font-weight: 500; border-bottom: 2px solid transparent;
+      white-space: nowrap; transition: all 0.15s;
+    }
+    .nav a:hover { color: var(--text); }
+    .nav a.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    /* Main Content */
+    .main { max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Components */
+    .card {
+      background: rgba(30,41,59,0.9); backdrop-filter: blur(8px);
+      border: 1px solid var(--surface2); border-radius: var(--radius);
+      padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 1rem; color: var(--text); display: flex; align-items: center; gap: 0.5rem; }
+    .card h3 { font-size: 0.9rem; color: var(--text2); margin-bottom: 0.75rem; }
+    .btn {
+      background: var(--blue); color: white; border: none; padding: 0.5rem 1rem;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: all 0.15s; display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn:hover { background: var(--blue2); transform: translateY(-1px); }
+    .btn:disabled { background: var(--surface2); cursor: not-allowed; opacity: 0.6; transform: none; }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: #16a34a; }
+    .btn-success:hover { background: #15803d; }
+    .btn-outline { background: transparent; border: 1px solid var(--surface2); color: var(--text2); }
+    .btn-outline:hover { border-color: var(--text2); color: var(--text); background: transparent; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+      background: var(--bg); border: 1px solid var(--surface2); color: var(--text);
+      padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.9rem; width: 100%;
+      outline: none; transition: border-color 0.15s;
+    }
+    input:focus, select:focus { border-color: var(--blue); }
+    select { cursor: pointer; }
+    .badge {
+      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 6px;
+      font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+    }
+    .badge-active { background: #14532d; color: #4ade80; }
+    .badge-error { background: #450a0a; color: #f87171; }
+    .badge-warn { background: #422006; color: #facc15; }
+    .badge-sent { background: #14532d; color: #4ade80; }
+    .badge-failed { background: #450a0a; color: #f87171; }
+    .badge-running { background: #1e3a5f; color: #60a5fa; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; color: var(--text2); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--surface2); }
+    td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--surface2); font-size: 0.85rem; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .empty { text-align: center; color: var(--text3); padding: 2rem; font-size: 0.9rem; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .mb { margin-bottom: 1rem; }
+    .gap-sm { display: flex; gap: 0.5rem; align-items: center; }
+    .form-row { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .form-row input { flex: 1; }
+
+    /* Matrix checkbox */
+    .matrix-table th, .matrix-table td { text-align: center; padding: 0.5rem; }
+    .matrix-table th:first-child, .matrix-table td:first-child { text-align: left; }
+    .matrix-table input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--blue); }
+
+    /* Schedule time slots */
+    .time-slot {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0;
+      border-bottom: 1px solid var(--surface2);
+    }
+    .time-slot:last-child { border-bottom: none; }
+    .time-slot input[type="number"] { width: 60px; text-align: center; }
+    .time-slot .colon { color: var(--text2); font-size: 1.2rem; font-weight: bold; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; padding: 0.75rem 1.25rem;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 500;
+      z-index: 1000; animation: slideIn 0.3s; max-width: 400px;
+    }
+    .toast-success { background: #14532d; color: #4ade80; border: 1px solid #166534; }
+    .toast-error { background: #450a0a; color: #f87171; border: 1px solid #7f1d1d; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* Log */
+    .log-area {
+      background: var(--bg); border: 1px solid var(--surface2); border-radius: 8px;
+      padding: 0.75rem; max-height: 350px; overflow-y: auto;
+      font-family: 'Fira Code', monospace; font-size: 0.78rem; line-height: 1.7;
+    }
+    .log-line { color: var(--text3); }
+    .log-line.success { color: #4ade80; }
+    .log-line.error { color: #f87171; }
+    .log-line.info { color: #60a5fa; }
+
+    /* Stats row */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--surface2); border-radius: var(--radius);
+      padding: 1rem; text-align: center;
+    }
+    .stat-card .number { font-size: 1.8rem; font-weight: 700; }
+    .stat-card .label { font-size: 0.75rem; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.25rem; }
+
+    @media (max-width: 640px) {
+      .main { padding: 1rem; }
+      .form-row { flex-direction: column; }
+      .hero { height: 120px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>Tech IT Easy</h1>
+    <p class="subtitle">Email Checker Admin</p>
+    <form id="loginForm">
+      <input type="password" id="loginPassword" placeholder="Admin password" style="margin-bottom:1rem;">
+      <button type="submit" class="btn" style="width:100%;">Log In</button>
+    </form>
+    <p id="loginError" style="color:#f87171;margin-top:0.75rem;font-size:0.85rem;display:none;"></p>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <div class="hero">
+    <div class="hero-overlay">
+      <h1>Tech IT Easy Email Checker</h1>
+      <p>Automated daily email delivery monitoring</p>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="hk-time" id="hkClock"></div>
+    <div class="topbar-right">
+      <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="#dashboard" class="active" data-page="dashboard">Dashboard</a>
+    <a href="#accounts" data-page="accounts">Accounts</a>
+    <a href="#recipients" data-page="recipients">Recipients</a>
+    <a href="#matrix" data-page="matrix">Send Matrix</a>
+    <a href="#schedule" data-page="schedule">Schedule</a>
+    <a href="#logs" data-page="logs">Logs</a>
+  </nav>
+
+  <div class="main">
+
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats" id="statsRow">
+        <div class="stat-card"><div class="number" style="color:var(--blue);" id="statAccounts">-</div><div class="label">Accounts</div></div>
+        <div class="stat-card"><div class="number" style="color:var(--purple);" id="statRecipients">-</div><div class="label">Recipients</div></div>
+        <div class="stat-card"><div class="number" style="color:var(--green);" id="statSent">-</div><div class="label">Sent Today</div></div>
+        <div class="stat-card"><div class="number" style="color:var(--red);" id="statFailed">-</div><div class="label">Failed Today</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Send</h2>
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1rem;">
+          Send styled HTML test emails from all active accounts.
+        </p>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;" id="sendButtons">
+          <button class="btn btn-success" onclick="sendAll()">Send All</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Log</h2>
+        <div class="log-area" id="liveLog">
+          <div class="log-line info">Ready.</div>
+        </div>
+      </div>
+
+      <div class="card" id="overviewCard">
+        <h2>Recent Runs</h2>
+        <div id="overviewContent"><p class="empty">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- Accounts -->
+    <div class="page" id="page-accounts">
+      <div class="card">
+        <div class="flex-between mb">
+          <h2 style="margin:0;">Gmail Accounts</h2>
+          <button class="btn" onclick="connectGmail()">Connect Gmail</button>
+        </div>
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1rem;">
+          Connect Gmail accounts via OAuth2. Each sends daily test emails independently.
+        </p>
+        <div id="accountsList"><p class="empty">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- Recipients -->
+    <div class="page" id="page-recipients">
+      <div class="card">
+        <div class="flex-between mb">
+          <h2 style="margin:0;">Recipients</h2>
+        </div>
+        <form id="addRecipientForm" class="form-row" style="margin-bottom:1rem;">
+          <input type="email" id="newRecipientEmail" placeholder="Email address" required>
+          <input type="text" id="newRecipientName" placeholder="Name (optional)">
+          <button type="submit" class="btn btn-sm">Add</button>
+        </form>
+        <div id="recipientsList"><p class="empty">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- Matrix -->
+    <div class="page" id="page-matrix">
+      <div class="card">
+        <div class="flex-between mb">
+          <h2 style="margin:0;">Send Matrix</h2>
+          <button class="btn btn-sm" id="saveMatrixBtn" onclick="saveMatrix()">Save Changes</button>
+        </div>
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1rem;">
+          Check/uncheck which recipients each account sends to.
+        </p>
+        <div id="matrixContent" style="overflow-x:auto;"><p class="empty">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="page" id="page-schedule">
+      <div class="card">
+        <h2>Daily Schedule (GMT+8)</h2>
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1.25rem;">
+          Configure when automated emails are sent daily. Times are in Hong Kong time (GMT+8).
+        </p>
+        <div id="scheduleContent"><p class="empty">Loading...</p></div>
+      </div>
+      <div class="card">
+        <h2>Cron Worker Status</h2>
+        <p style="color:var(--text2);font-size:0.85rem;">
+          The cron worker checks every 5 minutes if it's time to send. Deploy it with:<br>
+          <code style="background:var(--bg);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.8rem;color:var(--blue);">cd worker-cron && wrangler deploy</code>
+        </p>
+      </div>
+    </div>
+
+    <!-- Logs -->
+    <div class="page" id="page-logs">
+      <div class="card">
+        <div class="flex-between mb">
+          <h2 style="margin:0;">Send History</h2>
+          <button class="btn btn-sm btn-outline" onclick="loadRuns()">Refresh</button>
+        </div>
+        <div id="runsContent"><p class="empty">Loading...</p></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── State ──
+let adminToken = localStorage.getItem("admin_token") || "";
+let matrixState = null;
+
+// ── API Helper ──
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (adminToken) headers["Authorization"] = `Bearer ${adminToken}`;
+  if (opts.body && typeof opts.body === "object") {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.body);
+  }
+  const resp = await fetch(path, { ...opts, headers });
+  if (resp.status === 401) { showLogin(); throw new Error("Unauthorized"); }
+  return resp;
+}
+
+// ── Toast ──
+function toast(msg, type = "success") {
+  const el = document.createElement("div");
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ── Clock ──
+function updateClock() {
+  const hk = new Date().toLocaleString("en-GB", { timeZone: "Asia/Hong_Kong", hour12: false });
+  const el = document.getElementById("hkClock");
+  if (el) el.textContent = `HKT ${hk}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Auth ──
+function showLogin() {
+  document.getElementById("loginScreen").style.display = "flex";
+  document.getElementById("app").style.display = "none";
+}
+function showApp() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  navigate(location.hash.slice(1) || "dashboard");
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pw = document.getElementById("loginPassword").value;
+  const errEl = document.getElementById("loginError");
+  errEl.style.display = "none";
+  try {
+    const resp = await fetch("/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pw }),
+    });
+    if (!resp.ok) { errEl.textContent = "Invalid password"; errEl.style.display = "block"; return; }
+    adminToken = pw;
+    localStorage.setItem("admin_token", pw);
+    showApp();
+  } catch (err) { errEl.textContent = err.message; errEl.style.display = "block"; }
+});
+
+async function logout() {
+  await fetch("/api/auth/logout", { method: "POST" });
+  adminToken = "";
+  localStorage.removeItem("admin_token");
+  showLogin();
+}
+
+// ── Navigation ──
+function navigate(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav a").forEach(a => a.classList.remove("active"));
+  const pageEl = document.getElementById(`page-${page}`);
+  const navEl = document.querySelector(`.nav a[data-page="${page}"]`);
+  if (pageEl) pageEl.classList.add("active");
+  if (navEl) navEl.classList.add("active");
+  if (page === "dashboard") loadDashboard();
+  if (page === "accounts") loadAccounts();
+  if (page === "recipients") loadRecipients();
+  if (page === "matrix") loadMatrix();
+  if (page === "schedule") loadSchedule();
+  if (page === "logs") loadRuns();
+}
+window.addEventListener("hashchange", () => navigate(location.hash.slice(1) || "dashboard"));
+document.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", (e) => {
+  e.preventDefault(); location.hash = a.dataset.page;
+}));
+
+// ── Dashboard ──
+async function loadDashboard() {
+  try {
+    const [accResp, runsResp] = await Promise.all([api("/api/accounts"), api("/api/runs?limit=10")]);
+    const accounts = await accResp.json();
+    const { runs } = await runsResp.json();
+
+    document.getElementById("statAccounts").textContent = accounts.length;
+
+    // Count recipients
+    try { const rResp = await api("/api/recipients"); const r = await rResp.json(); document.getElementById("statRecipients").textContent = r.length; } catch {}
+
+    // Today's stats
+    const today = new Date().toISOString().slice(0, 10);
+    const todayRuns = runs.filter(r => r.created_at && r.created_at.startsWith(today));
+    document.getElementById("statSent").textContent = todayRuns.reduce((s, r) => s + (r.sent_count || 0), 0);
+    document.getElementById("statFailed").textContent = todayRuns.reduce((s, r) => s + (r.failed_count || 0), 0);
+
+    // Per-account send buttons
+    const btns = document.getElementById("sendButtons");
+    btns.innerHTML = `<button class="btn btn-success" onclick="sendAll()">Send All</button>`;
+    accounts.forEach(acc => {
+      btns.innerHTML += ` <button class="btn btn-sm btn-outline" onclick="sendOne('${acc.id}')">${acc.display_name}</button>`;
+    });
+
+    // Recent runs
+    const ov = document.getElementById("overviewContent");
+    if (runs.length === 0) { ov.innerHTML = `<p class="empty">No runs yet.</p>`; return; }
+    let html = `<table><tr><th>Account</th><th>Status</th><th>Sent</th><th>Source</th><th>Time (HKT)</th></tr>`;
+    runs.forEach(r => {
+      const badge = r.status === "completed" ? "badge-sent" : r.status === "failed" ? "badge-failed" : "badge-running";
+      const time = new Date(r.created_at + "Z").toLocaleString("en-GB", { timeZone: "Asia/Hong_Kong", hour12: false });
+      html += `<tr><td>${r.display_name || "?"}</td><td><span class="badge ${badge}">${r.status}</span></td>
+               <td>${r.sent_count}/${r.total_recipients}</td>
+               <td><span style="color:var(--text3);font-size:0.8rem;">${r.trigger_source}</span></td>
+               <td style="color:var(--text3);font-size:0.8rem;">${time}</td></tr>`;
+    });
+    ov.innerHTML = html + `</table>`;
+  } catch {}
+}
+
+// ── Live Log ──
+function addLog(msg, type = "info") {
+  const log = document.getElementById("liveLog");
+  const time = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Hong_Kong", hour12: false });
+  const div = document.createElement("div");
+  div.className = `log-line ${type}`;
+  div.textContent = `[${time}] ${msg}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ── Send ──
+async function sendAll() {
+  addLog("Sending from all active accounts...", "info");
+  try {
+    const resp = await api("/api/send", { method: "POST", body: {} });
+    const data = await resp.json();
+    if (data.error) { addLog(`Error: ${data.error}`, "error"); toast(data.error, "error"); return; }
+    for (const [email, result] of Object.entries(data.results)) {
+      const type = result.status === "completed" ? "success" : "error";
+      addLog(`[${email}] ${result.message}`, type);
+      if (result.results) result.results.forEach(r =>
+        addLog(`  > ${r.email}: ${r.status}${r.error ? " - " + r.error : ""}`, r.status === "sent" ? "success" : "error")
+      );
+    }
+    toast("Emails sent!"); loadDashboard();
+  } catch (e) { addLog(`Failed: ${e.message}`, "error"); toast(e.message, "error"); }
+}
+
+async function sendOne(accountId) {
+  addLog(`Sending from single account...`, "info");
+  try {
+    const resp = await api("/api/send", { method: "POST", body: { account_id: accountId } });
+    const data = await resp.json();
+    if (data.error) { addLog(`Error: ${data.error}`, "error"); return; }
+    for (const [email, result] of Object.entries(data.results))
+      addLog(`[${email}] ${result.message}`, result.status === "completed" ? "success" : "error");
+    toast("Emails sent!"); loadDashboard();
+  } catch (e) { addLog(`Failed: ${e.message}`, "error"); }
+}
+
+// ── Accounts ──
+async function loadAccounts() {
+  try {
+    const resp = await api("/api/accounts");
+    const accounts = await resp.json();
+    const el = document.getElementById("accountsList");
+    if (accounts.length === 0) { el.innerHTML = `<p class="empty">No accounts connected. Click "Connect Gmail" above.</p>`; return; }
+    el.innerHTML = accounts.map(acc => {
+      const badge = acc.status === "active" ? "badge-active" : acc.status === "needs_reauth" ? "badge-warn" : "badge-error";
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--surface2);">
+        <div><strong>${acc.display_name}</strong> <span style="color:var(--text3);font-size:0.85rem;">${acc.email}</span>
+        <span class="badge ${badge}" style="margin-left:0.5rem;">${acc.status}</span></div>
+        <div class="gap-sm">
+          <label style="font-size:0.8rem;color:var(--text2);display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+            <input type="checkbox" ${acc.daily_enabled ? "checked" : ""} onchange="toggleDaily('${acc.id}', this.checked)"> Daily
+          </label>
+          ${acc.status === "needs_reauth" ? `<button class="btn btn-sm btn-outline" onclick="connectGmail()">Reauth</button>` : ""}
+          <button class="btn btn-sm btn-danger" onclick="deleteAccount('${acc.id}', '${acc.email}')">Remove</button>
+        </div></div>`;
+    }).join("");
+  } catch {}
+}
+
+function connectGmail() { window.location.href = "/api/oauth/start"; }
+
+async function toggleDaily(id, enabled) {
+  try { await api(`/api/accounts/${id}`, { method: "PATCH", body: { daily_enabled: enabled } }); toast(enabled ? "Daily on" : "Daily off"); } catch (e) { toast(e.message, "error"); }
+}
+
+async function deleteAccount(id, email) {
+  if (!confirm(`Remove ${email}?`)) return;
+  try { await api(`/api/accounts/${id}`, { method: "DELETE" }); toast("Removed"); loadAccounts(); } catch (e) { toast(e.message, "error"); }
+}
+
+// ── Recipients ──
+async function loadRecipients() {
+  try {
+    const resp = await api("/api/recipients");
+    const recipients = await resp.json();
+    const el = document.getElementById("recipientsList");
+    if (recipients.length === 0) { el.innerHTML = `<p class="empty">No recipients. Add one above.</p>`; return; }
+    el.innerHTML = `<table><tr><th>Email</th><th>Name</th><th>Active</th><th></th></tr>` +
+      recipients.map(r => `<tr>
+        <td>${r.email}</td><td style="color:var(--text2)">${r.name || "\u2014"}</td>
+        <td><input type="checkbox" ${r.is_active ? "checked" : ""} onchange="toggleRecipient('${r.id}', this.checked)"></td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteRecipient('${r.id}', '${r.email}')">Del</button></td>
+      </tr>`).join("") + `</table>`;
+  } catch {}
+}
+
+document.getElementById("addRecipientForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = document.getElementById("newRecipientEmail").value.trim();
+  const name = document.getElementById("newRecipientName").value.trim();
+  if (!email) return;
+  try {
+    const resp = await api("/api/recipients", { method: "POST", body: { email, name } });
+    if (!resp.ok) { const d = await resp.json(); toast(d.error, "error"); return; }
+    document.getElementById("newRecipientEmail").value = "";
+    document.getElementById("newRecipientName").value = "";
+    toast("Added"); loadRecipients();
+  } catch (e) { toast(e.message, "error"); }
+});
+
+async function toggleRecipient(id, active) {
+  try { await api(`/api/recipients/${id}`, { method: "PATCH", body: { is_active: active } }); } catch (e) { toast(e.message, "error"); }
+}
+
+async function deleteRecipient(id, email) {
+  if (!confirm(`Delete ${email}?`)) return;
+  try { await api(`/api/recipients/${id}`, { method: "DELETE" }); toast("Deleted"); loadRecipients(); } catch (e) { toast(e.message, "error"); }
+}
+
+// ── Matrix ──
+async function loadMatrix() {
+  try { const resp = await api("/api/matrix"); matrixState = await resp.json(); renderMatrix(); } catch {}
+}
+
+function renderMatrix() {
+  const { accounts, recipients, matrix } = matrixState;
+  const el = document.getElementById("matrixContent");
+  if (accounts.length === 0 || recipients.length === 0) { el.innerHTML = `<p class="empty">Need at least one account and one recipient.</p>`; return; }
+  let html = `<table class="matrix-table"><tr><th style="text-align:left;">Recipient</th>`;
+  accounts.forEach(a => { html += `<th>${a.display_name}<br><span style="font-weight:400;font-size:0.7rem;color:var(--text3);">${a.email}</span></th>`; });
+  html += `</tr>`;
+  recipients.forEach(r => {
+    html += `<tr><td style="text-align:left;"><div>${r.name || r.email}</div>${r.name ? `<div style="color:var(--text3);font-size:0.75rem;">${r.email}</div>` : ""}</td>`;
+    accounts.forEach(a => {
+      const checked = matrix[a.id] && matrix[a.id][r.id] ? "checked" : "";
+      html += `<td><input type="checkbox" ${checked} data-account="${a.id}" data-recipient="${r.id}" onchange="matrixChanged(this)"></td>`;
+    });
+    html += `</tr>`;
+  });
+  el.innerHTML = html + `</table>`;
+}
+
+function matrixChanged(cb) {
+  if (!matrixState.matrix[cb.dataset.account]) matrixState.matrix[cb.dataset.account] = {};
+  matrixState.matrix[cb.dataset.account][cb.dataset.recipient] = cb.checked;
+}
+
+async function saveMatrix() {
+  if (!matrixState) return;
+  const btn = document.getElementById("saveMatrixBtn");
+  btn.disabled = true; btn.textContent = "Saving...";
+  try { await api("/api/matrix", { method: "PUT", body: { matrix: matrixState.matrix } }); toast("Matrix saved!"); }
+  catch (e) { toast(e.message, "error"); }
+  btn.disabled = false; btn.textContent = "Save Changes";
+}
+
+// ── Schedule ──
+async function loadSchedule() {
+  try {
+    const resp = await api("/api/schedule");
+    const data = await resp.json();
+    renderSchedule(data);
+  } catch {
+    renderSchedule({ enabled: true, times: [{ hour: 9, minute: 0 }, { hour: 13, minute: 0 }], timezone: "Asia/Hong_Kong" });
+  }
+}
+
+function renderSchedule(data) {
+  const el = document.getElementById("scheduleContent");
+  let html = `
+    <div style="margin-bottom:1.25rem;">
+      <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9rem;">
+        <input type="checkbox" id="scheduleEnabled" ${data.enabled ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--blue);">
+        <strong>Enable automated daily sending</strong>
+      </label>
+    </div>
+
+    <div style="margin-bottom:1.25rem;">
+      <label style="color:var(--text2);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;display:block;">Timezone</label>
+      <select id="scheduleTz" style="max-width:300px;">
+        <option value="Asia/Hong_Kong" ${data.timezone === "Asia/Hong_Kong" ? "selected" : ""}>Asia/Hong_Kong (GMT+8)</option>
+        <option value="Asia/Shanghai" ${data.timezone === "Asia/Shanghai" ? "selected" : ""}>Asia/Shanghai (GMT+8)</option>
+        <option value="Asia/Taipei" ${data.timezone === "Asia/Taipei" ? "selected" : ""}>Asia/Taipei (GMT+8)</option>
+        <option value="Asia/Tokyo" ${data.timezone === "Asia/Tokyo" ? "selected" : ""}>Asia/Tokyo (GMT+9)</option>
+        <option value="Asia/Singapore" ${data.timezone === "Asia/Singapore" ? "selected" : ""}>Asia/Singapore (GMT+8)</option>
+        <option value="UTC" ${data.timezone === "UTC" ? "selected" : ""}>UTC</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <label style="color:var(--text2);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;display:block;">Send Times</label>
+      <div id="timeSlots">`;
+
+  data.times.forEach((t, i) => {
+    html += `<div class="time-slot" data-index="${i}">
+      <input type="number" min="0" max="23" value="${t.hour}" class="slot-hour" placeholder="HH">
+      <span class="colon">:</span>
+      <input type="number" min="0" max="59" value="${t.minute}" class="slot-minute" placeholder="MM">
+      <button class="btn btn-sm btn-danger" onclick="removeTimeSlot(${i})">Remove</button>
+    </div>`;
+  });
+
+  html += `</div>
+      <button class="btn btn-sm btn-outline" onclick="addTimeSlot()" style="margin-top:0.75rem;">+ Add Time</button>
+    </div>
+    <button class="btn" onclick="saveSchedule()">Save Schedule</button>`;
+
+  el.innerHTML = html;
+}
+
+function addTimeSlot() {
+  const container = document.getElementById("timeSlots");
+  const idx = container.children.length;
+  const div = document.createElement("div");
+  div.className = "time-slot";
+  div.dataset.index = idx;
+  div.innerHTML = `
+    <input type="number" min="0" max="23" value="9" class="slot-hour" placeholder="HH">
+    <span class="colon">:</span>
+    <input type="number" min="0" max="59" value="0" class="slot-minute" placeholder="MM">
+    <button class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">Remove</button>`;
+  container.appendChild(div);
+}
+
+function removeTimeSlot(idx) {
+  const slots = document.querySelectorAll(".time-slot");
+  if (slots.length <= 1) { toast("Need at least one time slot", "error"); return; }
+  slots[idx]?.remove();
+}
+
+async function saveSchedule() {
+  const enabled = document.getElementById("scheduleEnabled").checked;
+  const timezone = document.getElementById("scheduleTz").value;
+  const slots = document.querySelectorAll(".time-slot");
+  const times = [];
+  slots.forEach(s => {
+    const h = parseInt(s.querySelector(".slot-hour").value) || 0;
+    const m = parseInt(s.querySelector(".slot-minute").value) || 0;
+    times.push({ hour: Math.min(23, Math.max(0, h)), minute: Math.min(59, Math.max(0, m)) });
+  });
+
+  try {
+    await api("/api/schedule", { method: "PUT", body: { enabled, times, timezone } });
+    toast("Schedule saved!");
+  } catch (e) { toast(e.message, "error"); }
+}
+
+// ── Runs / Logs ──
+async function loadRuns() {
+  try {
+    const resp = await api("/api/runs?limit=50");
+    const { runs, attempts } = await resp.json();
+    const el = document.getElementById("runsContent");
+    if (runs.length === 0) { el.innerHTML = `<p class="empty">No send history yet.</p>`; return; }
+
+    const attemptsByRun = {};
+    attempts.forEach(a => { if (!attemptsByRun[a.run_id]) attemptsByRun[a.run_id] = []; attemptsByRun[a.run_id].push(a); });
+
+    let html = "";
+    runs.forEach(r => {
+      const badge = r.status === "completed" ? "badge-sent" : r.status === "failed" ? "badge-failed" : "badge-running";
+      const time = new Date(r.created_at + "Z").toLocaleString("en-GB", { timeZone: "Asia/Hong_Kong", hour12: false });
+      html += `<div style="border-bottom:1px solid var(--surface2);padding:0.75rem 0;">
+        <div class="flex-between">
+          <div><strong>${r.display_name || "?"}</strong>
+            <span class="badge ${badge}" style="margin-left:0.5rem;">${r.status}</span>
+            <span style="color:var(--text3);margin-left:0.5rem;font-size:0.8rem;">${r.trigger_source}</span></div>
+          <div style="color:var(--text3);font-size:0.8rem;">${r.sent_count}/${r.total_recipients} &middot; ${time}</div>
+        </div>`;
+      if (r.error_message) html += `<div style="color:#f87171;font-size:0.8rem;margin-top:0.3rem;">${r.error_message}</div>`;
+      const ra = attemptsByRun[r.id];
+      if (ra) {
+        html += `<div style="margin-top:0.5rem;padding-left:1rem;">`;
+        ra.forEach(a => {
+          const icon = a.status === "sent" ? "badge-sent" : "badge-failed";
+          html += `<div style="font-size:0.8rem;color:var(--text2);margin-bottom:0.2rem;"><span class="badge ${icon}" style="font-size:0.65rem;">${a.status}</span> ${a.recipient_email}${a.error_message ? ` <span style="color:#f87171;">\u2014 ${a.error_message}</span>` : ""}</div>`;
+        });
+        html += `</div>`;
+      }
+      html += `</div>`;
+    });
+    el.innerHTML = html;
+  } catch {}
+}
+
+// ── Init ──
+async function init() {
+  if (!adminToken) { showLogin(); return; }
+  try {
+    const resp = await fetch("/api/auth/check", { headers: { Authorization: `Bearer ${adminToken}` } });
+    if (resp.ok) showApp(); else showLogin();
+  } catch { showLogin(); }
+}
+init();
+</script>
+</body>
+</html>

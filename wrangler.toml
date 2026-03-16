@@ -1,0 +1,17 @@
+name = "email-checker"
+compatibility_date = "2024-09-25"
+pages_build_output_dir = "public"
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "email-checker-db"
+database_id = "db19a22f-3f6a-4c90-87fa-b88b6d6ef0b7"
+
+# Environment variables to set in Cloudflare Dashboard (Pages > Settings > Environment Variables):
+#
+#   GOOGLE_CLIENT_ID      - OAuth2 client ID from Google Cloud Console
+#   GOOGLE_CLIENT_SECRET  - OAuth2 client secret
+#   ENCRYPTION_KEY        - Random 32+ char string for encrypting refresh tokens
+#   ADMIN_PASSWORD        - Password to access the admin dashboard
+#   APP_URL               - Your deployed URL (e.g. https://email-checker.pages.dev)
